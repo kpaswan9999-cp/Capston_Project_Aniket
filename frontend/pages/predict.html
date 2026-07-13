@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Predict — CrimeAI</title>
+  <meta name="description" content="Enter crime incident details to predict resolution outcome using our Logistic Regression AI model." />
+  <link rel="stylesheet" href="../static/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+</head>
+<body>
+  <canvas id="canvas-bg"></canvas>
+
+  <!-- ── LOADER ─────────────────────────────────────────────── -->
+  <div class="loader-overlay hidden" id="loader">
+    <div class="spinner"></div>
+    <p class="loader-text">Analysing incident data…</p>
+  </div>
+
+  <!-- ── NAVBAR ─────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <a href="../index.html" class="navbar-brand">
+      <div class="brand-icon">🛡️</div>
+      <span class="brand-name">Crime<span>AI</span></span>
+    </a>
+    <ul class="navbar-nav">
+      <li><a href="../index.html" class="nav-link">Home</a></li>
+      <li><a href="predict.html" class="nav-link active">Predict</a></li>
+      <li><a href="predict.html" class="nav-cta">Analyse Crime →</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-wrapper">
+
+    <!-- Page Hero -->
+    <div class="page-hero">
+      <div class="container">
+        <div class="orb orb-blue"   style="width:400px;height:400px;top:-80px;right:0;opacity:.12"></div>
+        <div class="orb orb-purple" style="width:300px;height:300px;bottom:-40px;left:0;opacity:.1"></div>
+        <p class="section-label">AI Prediction Engine</p>
+        <h1 class="section-title">Incident <span class="gradient-text">Report Form</span></h1>
+        <p class="section-subtitle" style="margin:0 auto">
+          Log the primary incident details below. Advanced parameters can be toggled to improve prediction accuracy.
+        </p>
+      </div>
+    </div>
+
+    <!-- ── FORM ───────────────────────────────────────────────── -->
+    <section class="section" style="padding-top:1rem">
+      <div class="container" style="max-width: 900px;">
+        <div id="error-banner" class="alert alert-error hidden"></div>
+
+        <form id="prediction-form" class="official-form">
+          <!-- ── PRIMARY DETAILS (Always Visible) ────────── -->
+          <div class="form-panel report-panel">
+            <div class="report-header">
+              <span class="report-id">FILE: CR-74X-AI</span>
+              <h2 class="report-title">Primary Case Details</h2>
+            </div>
+            
+            <div class="grid-2">
+              <div class="form-group form-group-official">
+                <label class="form-label" for="country">Jurisdiction (Country)</label>
+                <div class="input-wrapper">
+                  <span class="input-icon">🌍</span>
+                  <select class="form-select pl-icon" id="country" name="country" required>
+                    <option value="" disabled selected>Select jurisdiction…</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group form-group-official">
+                <label class="form-label" for="area_type">Zone Type</label>
+                <div class="input-wrapper">
+                  <span class="input-icon">🏙️</span>
+                  <select class="form-select pl-icon" id="area_type" name="area_type" required>
+                    <option value="" disabled selected>Select zone type…</option>
+                    <option>Rural</option>
+                    <option>Suburban</option>
+                    <option>Urban</option>
+                    <option>Remote</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group form-group-official">
+                <label class="form-label" for="crime_type">Incident Classification</label>
+                <div class="input-wrapper">
+                  <span class="input-icon">🚨</span>
+                  <select class="form-select pl-icon" id="crime_type" name="crime_type" required>
+                    <option value="" disabled selected>Select classification…</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group form-group-official">
+                <label class="form-label" for="weapon_used">Primary Weapon</label>
+                <div class="input-wrapper">
+                  <span class="input-icon">🔪</span>
+                  <select class="form-select pl-icon" id="weapon_used" name="weapon_used" required>
+                    <option value="" disabled selected>Select weapon type…</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group form-group-official">
+                <label class="form-label" for="suspect_status">Suspect Status</label>
+                <div class="input-wrapper">
+                  <span class="input-icon">👤</span>
+                  <select class="form-select pl-icon" id="suspect_status" name="suspect_status" required>
+                    <option value="" disabled selected>Select suspect status…</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Crime Severity Slider -->
+              <div class="form-group form-group-official" id="severity-group">
+                <label class="form-label" for="crime_severity_score">
+                  Severity Index
+                </label>
+                <div class="range-display official-range-display">
+                  <input
+                    type="range" class="form-range" id="crime_severity_score"
+                    name="crime_severity_score"
+                    min="1" max="10" step="0.1" value="5.0"
+                  />
+                  <span class="range-value" id="severity-display">5.0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── SECONDARY DETAILS (Expandable) ──────────────────── -->
+          <details class="advanced-details">
+            <summary class="advanced-summary">
+              <div class="summary-content">
+                <span class="summary-icon">⚙️</span>
+                <div>
+                  <div class="summary-title">Additional Context (Optional)</div>
+                  <div class="summary-hint">Expand to provide lighting, CCTV, and gang relations for better accuracy.</div>
+                </div>
+              </div>
+              <span class="chevron">▼</span>
+            </summary>
+            
+            <div class="advanced-content">
+              <div class="grid-3">
+                <div class="form-group form-group-official">
+                  <label class="form-label" for="lighting_condition">Lighting</label>
+                  <select class="form-select" id="lighting_condition" name="lighting_condition">
+                    <option value="">Unknown / Skip</option>
+                  </select>
+                </div>
+
+                <div class="form-group form-group-official">
+                  <label class="form-label" for="gang_related">Gang Related?</label>
+                  <select class="form-select" id="gang_related" name="gang_related">
+                    <option value="">Unknown / Skip</option>
+                    <option value="No">No</option>
+                    <option value="Unknown">Unknown</option>
+                    <option value="Yes">Yes</option>
+                  </select>
+                </div>
+
+                <div class="form-group form-group-official">
+                  <label class="form-label" for="cctv_coverage">CCTV Coverage</label>
+                  <select class="form-select" id="cctv_coverage" name="cctv_coverage">
+                    <option value="">Unknown / Skip</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- ── SUBMIT ──────────────────────────────────────── -->
+          <div class="text-center mt-4">
+            <button type="submit" class="btn btn-primary btn-lg" id="submit-btn" style="width: 100%; max-width: 400px; padding: 1.25rem; font-size: 1.15rem;">
+              🔮 Predict Resolution Outcome
+            </button>
+            <p class="input-hint mt-2">
+              Powered by Logistic Regression · 76.1% accuracy · 80.1% ROC-AUC
+            </p>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ── FOOTER ──────────────────────────────────────────────── -->
+    <footer class="footer">
+      <div class="container">
+        <p>
+          &copy; 2025 CrimeAI &mdash;
+          <a href="../index.html">Home</a>
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="../static/js/main.js"></script>
+  <script>
+  // ── Populate dropdowns from API metadata ──────────────────────
+  async function loadMetadata() {
+    try {
+      const res  = await fetch(`${CONFIG.BACKEND_URL}/api/metadata`);
+      const data = await res.json();
+
+      populateSelect("country",           data.countries);
+      populateSelect("crime_type",        data.crime_types);
+      populateSelect("weapon_used",       data.weapons);
+      populateSelect("lighting_condition",data.lighting_options);
+      populateSelect("suspect_status",    data.suspect_options);
+      populateSelect("cctv_coverage",     data.cctv_options);
+    } catch (err) {
+      // Fallback: hardcoded values if API unreachable during local dev
+      console.warn("Could not reach backend. Using hardcoded options.", err);
+      populateSelect("country", [
+        "Brazil","Canada","Egypt","France","Germany","India","Indonesia",
+        "Mexico","Nigeria","Pakistan","South Africa","Turkey","UK","USA"
+      ]);
+      populateSelect("crime_type", [
+        "Assault","Burglary","Cybercrime","Domestic Violence","Drug Offense",
+        "Extortion","Fraud","Kidnapping","Murder","Robbery","Sexual Assault",
+        "Theft","Trafficking","Vandalism"
+      ]);
+      populateSelect("weapon_used",        ["Chemical","Firearm","Knife","None","Unknown","Vehicle"]);
+      populateSelect("lighting_condition", ["Partially Lit","Poorly Lit","Well Lit"]);
+      populateSelect("suspect_status",     ["Acquitted","Arrested","At Large","Convicted","Under Investigation","Unknown"]);
+      populateSelect("cctv_coverage",      ["Full Coverage","No Coverage","Partial Coverage"]);
+    }
+  }
+
+  function populateSelect(id, options) {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    options.forEach(opt => {
+      const el = document.createElement("option");
+      el.value = opt;
+      el.textContent = opt;
+      sel.appendChild(el);
+    });
+  }
+
+  // ── Severity slider ───────────────────────────────────────────
+  const slider  = document.getElementById("crime_severity_score");
+  const display = document.getElementById("severity-display");
+  const group   = document.getElementById("severity-group");
+
+  slider.addEventListener("input", () => {
+    const v = parseFloat(slider.value);
+    display.textContent = v.toFixed(1);
+    group.className = "form-group form-group-official " +
+      (v <= 3.5 ? "severity-low" : v <= 6.5 ? "severity-medium" : "severity-high");
+  });
+
+  // ── Form submission ───────────────────────────────────────────
+  document.getElementById("prediction-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn    = document.getElementById("submit-btn");
+    const loader = document.getElementById("loader");
+    const errBanner = document.getElementById("error-banner");
+
+    errBanner.classList.add("hidden");
+    loader.classList.remove("hidden");
+    btn.disabled = true;
+
+    // Gather form data
+    const fd = new FormData(e.target);
+    const payload = {};
+    fd.forEach((v, k) => { payload[k] = v; });
+    payload.crime_severity_score = parseFloat(payload.crime_severity_score);
+
+    try {
+      const res  = await fetch(`${CONFIG.BACKEND_URL}/api/predict`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+
+      if (!res.ok || data.error) {
+        throw new Error(data.error || "Server error");
+      }
+
+      // Store result and redirect to results page
+      sessionStorage.setItem("crimeai_result", JSON.stringify(data));
+      window.location.href = "results.html";
+
+    } catch (err) {
+      loader.classList.add("hidden");
+      btn.disabled = false;
+      errBanner.textContent = "❌ " + err.message;
+      errBanner.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+
+  loadMetadata();
+  </script>
+</body>
+</html>

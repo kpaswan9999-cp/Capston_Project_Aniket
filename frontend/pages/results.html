@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analysis Results — CrimeAI</title>
+  <meta name="description" content="Crime resolution prediction results with detailed risk factor analysis." />
+  <link rel="stylesheet" href="../static/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+  <style>
+    /* New dashboard card design */
+    .dashboard-card {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+      padding: 1.5rem 2rem;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+    .dashboard-card-header {
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .dashboard-card-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.4rem;
+    }
+    .dashboard-card-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .dashboard-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+      align-items: stretch;
+    }
+    @media(max-width: 768px) {
+      .dashboard-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas-bg"></canvas>
+
+  <!-- ── NAVBAR ─────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <a href="../index.html" class="navbar-brand">
+      <div class="brand-icon">🛡️</div>
+      <span class="brand-name">Crime<span>AI</span></span>
+    </a>
+    <ul class="navbar-nav">
+      <li><a href="../index.html" class="nav-link">Home</a></li>
+      <li><a href="predict.html" class="nav-link">Predict</a></li>
+      <li><a href="predict.html" class="nav-cta">New Prediction →</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-wrapper">
+
+    <!-- RESULT AREA — filled by JS -->
+    <div id="results-container" style="min-height:80vh">
+      <!-- ── Fallback if no data ──────────────────────────── -->
+      <div id="no-data-msg" class="section text-center hidden">
+        <div class="container">
+          <div style="font-size:4rem;margin-bottom:1rem">🔍</div>
+          <h2 class="section-title">No Results Yet</h2>
+          <p class="section-subtitle" style="margin:1rem auto 2rem">
+            Please run a prediction first.
+          </p>
+          <a href="predict.html" class="btn btn-primary btn-lg">Start Prediction</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FOOTER ──────────────────────────────────────────────── -->
+    <footer class="footer">
+      <div class="container">
+        <p>
+          &copy; 2025 CrimeAI &mdash;
+          <a href="../index.html">Home</a> &nbsp;|&nbsp;
+          <a href="predict.html">New Prediction</a>
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="../static/js/main.js"></script>
+  <script>
+  // ── Load stored prediction result ─────────────────────────────
+  const raw = sessionStorage.getItem("crimeai_result");
+
+  if (!raw) {
+    document.getElementById("no-data-msg").classList.remove("hidden");
+  } else {
+    const data = JSON.parse(raw);
+    renderResults(data);
+  }
+
+  function renderResults(d) {
+    const container = document.getElementById("results-container");
+    const resolved  = d.resolved;
+    const vClass    = resolved ? "resolved" : "unresolved";
+    const emoji     = resolved ? "✅" : "⚠️";
+    const verdict   = resolved ? "Case Likely to be Resolved" : "Case Likely Unresolved";
+    const verdictSub = resolved
+      ? `Based on historical data, this incident shares characteristics with past cases that were successfully solved (Probability: ${d.resolved_prob}%).`
+      : `Based on historical data, this incident shares characteristics with past cases that remained unsolved (Probability: ${d.unresolved_prob}%).`;
+
+    // ── Build risk & positive factor HTML ────────────────────
+    const riskHTML = (d.risk_factors || []).map((f, i) => `
+      <div class="risk-item negative" style="animation-delay:${i * 80}ms; border-left-color: var(--accent-red); background: rgba(239,68,68,0.05); border-color: rgba(239,68,68,0.1);">
+        <span class="risk-item-icon">${f.icon || '📉'}</span>
+        <div>
+          <div class="risk-item-factor" style="color: #fff;">${f.factor}</div>
+          <div class="risk-item-detail">${f.detail}</div>
+        </div>
+      </div>`).join("") || `<p style="color:var(--text-muted);font-size:.9rem;text-align:center;padding:2rem;">No complicating factors found.</p>`;
+
+    const posHTML = (d.positive_factors || []).map((f, i) => `
+      <div class="risk-item positive" style="animation-delay:${i * 80}ms; border-left-color: var(--accent-green); background: rgba(16,185,129,0.05); border-color: rgba(16,185,129,0.1);">
+        <span class="risk-item-icon">${f.icon || '📈'}</span>
+        <div>
+          <div class="risk-item-factor" style="color: #fff;">${f.factor}</div>
+          <div class="risk-item-detail">${f.detail}</div>
+        </div>
+      </div>`).join("") || `<p style="color:var(--text-muted);font-size:.9rem;text-align:center;padding:2rem;">No aiding factors found.</p>`;
+
+    // ── Input summary rows ─────────────────────────────────────
+    const inp = d.input_summary || {};
+    const summaryRows = [
+      ["Classification",   inp.crime_type],
+      ["Jurisdiction",     inp.country],
+      ["Zone Type",        inp.area_type],
+      ["Severity Index",   `${parseFloat(inp.crime_severity_score || 0).toFixed(1)} / 10`],
+      ["Primary Weapon",   inp.weapon_used],
+      ["Suspect Status",   inp.suspect_status],
+      ["CCTV Coverage",    inp.cctv_coverage],
+      ["Lighting",         inp.lighting_condition],
+      ["Gang Related",     inp.gang_related],
+    ].map(([k, v]) => `
+      <tr>
+        <td>${k}</td>
+        <td>${v || "—"}</td>
+      </tr>`).join("");
+
+    container.innerHTML = `
+      <!-- ── VERDICT HERO ─────────────────────────────────── -->
+      <div class="result-hero" style="padding-bottom: 1rem;">
+        <div class="orb orb-${resolved ? "cyan" : "red"}"
+             style="width:500px;height:500px;top:-100px;left:50%;transform:translateX(-50%);opacity:.12;pointer-events:none"></div>
+        <div class="container" style="max-width: 900px;">
+          <div class="verdict-card ${vClass}" style="width: 100%; text-align: center; padding: 2.5rem 2rem;">
+            <div class="verdict-icon">${emoji}</div>
+            <div class="verdict-title ${vClass}" style="font-size: 2.2rem;">${verdict}</div>
+            <p class="verdict-sub" style="font-size: 1.1rem; margin-top: 0.5rem; max-width: 600px; margin-left: auto; margin-right: auto;">${verdictSub}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── DETAILS DASHBOARD ─────────────────────────────── -->
+      <section class="section" style="padding-top:1.5rem">
+        <div class="container" style="max-width: 1000px;">
+          
+          <!-- ROW 1: Confidence (Full Width) -->
+          <div class="dashboard-card" style="margin-bottom: 1.5rem;">
+            <div class="dashboard-card-header">
+              <h3 class="dashboard-card-title" style="color: var(--text-primary);">📊 Prediction Confidence</h3>
+              <p class="dashboard-card-subtitle">AI certainty levels for this specific prediction outcome.</p>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+              <div class="prob-row mb-0">
+                <span class="prob-label">Will be Resolved</span>
+                <div class="prob-bar-track">
+                  <div class="prob-bar-fill pf-success" data-width="${d.resolved_prob}"></div>
+                </div>
+                <span class="prob-pct" style="color:var(--accent-green)">${d.resolved_prob}%</span>
+              </div>
+              <div class="prob-row mb-0">
+                <span class="prob-label">Remain Unsolved</span>
+                <div class="prob-bar-track">
+                  <div class="prob-bar-fill pf-danger" data-width="${d.unresolved_prob}"></div>
+                </div>
+                <span class="prob-pct" style="color:var(--accent-red)">${d.unresolved_prob}%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ROW 2: Factors (Side by side, equal height) -->
+          <div class="dashboard-row">
+            <!-- Factors Aiding -->
+            <div class="dashboard-card">
+              <div class="dashboard-card-header">
+                <h3 class="dashboard-card-title" style="color: var(--accent-green);">📈 Factors Aiding Investigation</h3>
+                <p class="dashboard-card-subtitle">Details that statistically improve the chances of resolution.</p>
+              </div>
+              <div style="flex-grow: 1;">
+                ${posHTML}
+              </div>
+            </div>
+
+            <!-- Factors Complicating -->
+            <div class="dashboard-card">
+              <div class="dashboard-card-header">
+                <h3 class="dashboard-card-title" style="color: var(--accent-red);">📉 Factors Complicating Investigation</h3>
+                <p class="dashboard-card-subtitle">Details that make this case historically harder to resolve.</p>
+              </div>
+              <div style="flex-grow: 1;">
+                ${riskHTML}
+              </div>
+            </div>
+          </div>
+
+          <!-- ROW 3: Summary & Specs (Side by side, equal height) -->
+          <div class="dashboard-row">
+            <!-- Input summary -->
+            <div class="dashboard-card">
+              <div class="dashboard-card-header">
+                <h3 class="dashboard-card-title" style="color: var(--text-primary);">📋 Case File Summary</h3>
+                <p class="dashboard-card-subtitle">The data provided for this prediction.</p>
+              </div>
+              <div style="flex-grow: 1;">
+                <table class="summary-table">${summaryRows}</table>
+              </div>
+            </div>
+
+            <!-- Model info -->
+            <div class="dashboard-card">
+              <div class="dashboard-card-header">
+                <h3 class="dashboard-card-title" style="color: var(--accent-purple);">🤖 AI Engine Details</h3>
+                <p class="dashboard-card-subtitle">Metrics from the core machine learning algorithm.</p>
+              </div>
+              <div style="flex-grow: 1;">
+                <table class="metrics-table">
+                  <tr><td>Algorithm Engine</td><td>Logistic Regression</td></tr>
+                  <tr><td>Overall Accuracy</td><td>76.14%</td></tr>
+                  <tr><td>Precision Score</td><td>63.66%</td></tr>
+                  <tr><td>Recall Rate</td><td>46.50%</td></tr>
+                  <tr><td>Confidence Rating (AUC)</td><td style="color:var(--accent-green)">80.10%</td></tr>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- CTA row -->
+          <div class="text-center mt-4">
+            <a href="predict.html" class="btn btn-primary">🔍 Analyse Another Case</a>
+            &nbsp;&nbsp;&nbsp;
+            <a href="../index.html" class="btn btn-secondary">🏠 Back to Dashboard</a>
+          </div>
+
+        </div>
+      </section>
+    `;
+
+    // Animate progress bars after DOM insert
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        document.querySelectorAll(".prob-bar-fill[data-width]").forEach(el => {
+          el.style.width = el.dataset.width + "%";
+        });
+      }, 100);
+    });
+  }
+  </script>
+</body>
+</html>

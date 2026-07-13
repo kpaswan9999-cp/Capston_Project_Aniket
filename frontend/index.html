@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CrimeAI — Crime Rate & Safety Analysis</title>
+  <meta name="description" content="AI-powered crime resolution prediction using logistic regression. Analyze crime incidents and predict resolution outcomes with 76%+ accuracy." />
+  <link rel="stylesheet" href="static/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+</head>
+<body>
+  <!-- 3D Canvas Background -->
+  <canvas id="canvas-bg"></canvas>
+
+  <!-- ── NAVBAR ─────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <a href="index.html" class="navbar-brand">
+      <div class="brand-icon">🛡️</div>
+      <span class="brand-name">Crime<span>AI</span></span>
+    </a>
+    <ul class="navbar-nav">
+      <li><a href="index.html" class="nav-link active">Home</a></li>
+      <li><a href="pages/predict.html" class="nav-link">Predict</a></li>
+      <li><a href="pages/predict.html" class="nav-cta">Analyse Crime →</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-wrapper">
+
+    <!-- ── HERO ───────────────────────────────────────────────── -->
+    <section class="hero">
+      <!-- Ambient orbs -->
+      <div class="orb orb-blue"   style="width:500px;height:500px;top:-100px;right:-100px"></div>
+      <div class="orb orb-purple" style="width:400px;height:400px;bottom:0;left:-80px"></div>
+      <div class="orb orb-cyan"   style="width:300px;height:300px;top:40%;right:30%"></div>
+
+      <div class="container">
+        <div class="hero-content">
+          <div class="hero-badge">
+            <span>🔬</span> AI-Powered Crime Intelligence Platform
+          </div>
+
+          <h1 class="hero-title">
+            Predict Crime<br>
+            <span class="gradient-text">Resolution Outcomes</span><br>
+            with AI
+          </h1>
+
+          <p class="hero-subtitle">
+            Harness the power of Logistic Regression and advanced data analysis to
+            predict whether a crime incident will be resolved — with
+            <strong>76% accuracy</strong> and <strong>80% ROC-AUC</strong>.
+            Built for law enforcement, researchers, and policy makers.
+          </p>
+
+          <div class="hero-actions">
+            <a href="pages/predict.html" class="btn btn-primary btn-lg">
+              🔍 Start Prediction
+            </a>
+            <a href="#how-it-works" class="btn btn-secondary btn-lg">
+              Learn More ↓
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── MODEL METRICS ──────────────────────────────────────── -->
+    <section class="section" style="padding-top:2rem">
+      <div class="container">
+        <div class="grid-4" id="metrics-grid">
+          <!-- Populated by JS -->
+          <div class="metric-card">
+            <div class="metric-value">76.1%</div>
+            <div class="metric-label">Accuracy</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">63.7%</div>
+            <div class="metric-label">Precision</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">80.1%</div>
+            <div class="metric-label">ROC-AUC</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">7900+</div>
+            <div class="metric-label">Training Records</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── HOW IT WORKS ───────────────────────────────────────── -->
+    <section class="section" id="how-it-works">
+      <div class="container">
+        <div class="section-label">Methodology</div>
+        <h2 class="section-title">How It <span class="gradient-text">Works</span></h2>
+        <p class="section-subtitle mb-5">
+          Our model analyses 9 key crime incident features through a
+          battle-tested Logistic Regression pipeline trained on global crime data.
+        </p>
+
+        <div class="grid-3">
+          <div class="feature-card">
+            <div class="feature-icon fi-blue">📊</div>
+            <h3 class="feature-title">Data Collection</h3>
+            <p class="feature-desc">
+              7,900+ real-world crime records from 15 countries covering incident
+              type, severity, location, environmental factors, and investigative details.
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon fi-purple">🤖</div>
+            <h3 class="feature-title">ML Modelling</h3>
+            <p class="feature-desc">
+              Logistic Regression with GridSearchCV hyperparameter tuning outperformed
+              Decision Trees and Random Forests on ROC-AUC, making it the deployed model.
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon fi-cyan">⚡</div>
+            <h3 class="feature-title">Instant Prediction</h3>
+            <p class="feature-desc">
+              Submit an incident report and receive a probability-backed resolution
+              verdict plus a detailed risk-factor breakdown in under a second.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── FEATURES ───────────────────────────────────────────── -->
+    <section class="section" style="background:rgba(13,21,38,.4)">
+      <div class="container">
+        <div class="section-label">Capabilities</div>
+        <h2 class="section-title">Platform <span class="gradient-text">Features</span></h2>
+        <p class="section-subtitle mb-5">
+          A full-stack intelligence platform designed for real-world crime analysis.
+        </p>
+
+        <div class="grid-3">
+          <div class="feature-card">
+            <div class="feature-icon fi-green">🌍</div>
+            <h3 class="feature-title">15 Countries</h3>
+            <p class="feature-desc">
+              Trained on crime data spanning USA, UK, India, France, Germany,
+              Brazil, South Africa, Nigeria, Canada, and 6 more nations.
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon fi-orange">📋</div>
+            <h3 class="feature-title">14 Crime Types</h3>
+            <p class="feature-desc">
+              Covers Assault, Robbery, Burglary, Cybercrime, Fraud, Murder,
+              Kidnapping, Drug Offense, Trafficking, Vandalism, and more.
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon fi-red">🎯</div>
+            <h3 class="feature-title">Risk Analysis</h3>
+            <p class="feature-desc">
+              Each prediction includes a detailed breakdown of risk factors
+              (weapon, lighting, CCTV) and positive factors (suspect status, severity).
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon fi-blue">🔒</div>
+            <h3 class="feature-title">REST API</h3>
+            <p class="feature-desc">
+              Backend Flask API deployed on Render with CORS support. Integrate
+              predictions directly into your own applications.
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon fi-purple">📈</div>
+            <h3 class="feature-title">Model Comparison</h3>
+            <p class="feature-desc">
+              Logistic Regression achieved highest ROC-AUC (0.801) vs Decision
+              Tree (0.747) and Random Forest (0.789) — transparency you can trust.
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon fi-cyan">💡</div>
+            <h3 class="feature-title">Evidence-Based</h3>
+            <p class="feature-desc">
+              Every prediction factor is grounded in criminology research —
+              CCTV coverage, lighting conditions, weapon type, and repeat offender status.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── MODEL COMPARISON ───────────────────────────────────── -->
+    <section class="section">
+      <div class="container">
+        <div class="section-label">Model Selection</div>
+        <h2 class="section-title">Why <span class="gradient-text">Logistic Regression</span>?</h2>
+        <p class="section-subtitle mb-5">
+          We evaluated 3 algorithms — Logistic Regression was chosen for its
+          superior ROC-AUC and interpretability.
+        </p>
+
+        <div class="glass-card" style="padding:2rem;overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:.9rem">
+            <thead>
+              <tr style="border-bottom:1px solid rgba(255,255,255,.1)">
+                <th style="text-align:left;padding:.75rem 1rem;color:var(--text-secondary);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em">Model</th>
+                <th style="text-align:right;padding:.75rem 1rem;color:var(--text-secondary);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em">Accuracy</th>
+                <th style="text-align:right;padding:.75rem 1rem;color:var(--text-secondary);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em">Precision</th>
+                <th style="text-align:right;padding:.75rem 1rem;color:var(--text-secondary);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em">Recall</th>
+                <th style="text-align:right;padding:.75rem 1rem;color:var(--text-secondary);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em">F1 Score</th>
+                <th style="text-align:right;padding:.75rem 1rem;color:var(--text-secondary);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em">ROC-AUC</th>
+              </tr>
+            </thead>
+            <tbody id="model-comparison-table">
+              <tr style="border-bottom:1px solid rgba(255,255,255,.06)">
+                <td style="padding:.75rem 1rem;font-weight:700">
+                  <span style="background:var(--grad-primary);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">🏆 Logistic Regression</span>
+                </td>
+                <td style="text-align:right;padding:.75rem 1rem;font-family:'Space Mono',monospace">76.14%</td>
+                <td style="text-align:right;padding:.75rem 1rem;font-family:'Space Mono',monospace">63.66%</td>
+                <td style="text-align:right;padding:.75rem 1rem;font-family:'Space Mono',monospace">46.50%</td>
+                <td style="text-align:right;padding:.75rem 1rem;font-family:'Space Mono',monospace">53.74%</td>
+                <td style="text-align:right;padding:.75rem 1rem;font-family:'Space Mono',monospace;color:var(--accent-green);font-weight:700">0.801</td>
+              </tr>
+              <tr style="border-bottom:1px solid rgba(255,255,255,.06)">
+                <td style="padding:.75rem 1rem;font-weight:600;color:var(--text-secondary)">Random Forest</td>
+                <td style="text-align:right;padding:.75rem 1rem;font-family:'Space Mono',monospace;color:var(--text-secondary)">76.01%</td>
+                <td style="text-align:right;padding:.75rem 1rem;font-family:'Space Mono',monospace;color:var(--text-secondary)">68.11%</td>
+                <td style="text-align:right;padding:.75rem 1rem;font-family:'Space Mono',monospace;color:var(--text-secondary)">36.73%</td>
+                <td style="text-align:right;padding:.75rem 1rem;font-family:'Space Mono',monospace;color:var(--text-secondary)">47.72%</td>
+                <td style="text-align:right;padding:.75rem 1rem;font-family:'Space Mono',monospace;color:var(--text-secondary)">0.789</td>
+              </tr>
+              <tr>
+                <td style="padding:.75rem 1rem;font-weight:600;color:var(--text-secondary)">Decision Tree</td>
+                <td style="text-align:right;padding:.75rem 1rem;font-family:'Space Mono',monospace;color:var(--text-secondary)">73.35%</td>
+                <td style="text-align:right;padding:.75rem 1rem;font-family:'Space Mono',monospace;color:var(--text-secondary)">56.31%</td>
+                <td style="text-align:right;padding:.75rem 1rem;font-family:'Space Mono',monospace;color:var(--text-secondary)">47.35%</td>
+                <td style="text-align:right;padding:.75rem 1rem;font-family:'Space Mono',monospace;color:var(--text-secondary)">51.44%</td>
+                <td style="text-align:right;padding:.75rem 1rem;font-family:'Space Mono',monospace;color:var(--text-secondary)">0.747</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CTA ────────────────────────────────────────────────── -->
+    <section class="section text-center">
+      <div class="container">
+        <div style="max-width:600px;margin:0 auto">
+          <div style="font-size:4rem;margin-bottom:1rem;animation:orb-float 3s ease-in-out infinite">🛡️</div>
+          <h2 class="section-title">Ready to <span class="gradient-text">Analyse</span>?</h2>
+          <p class="section-subtitle" style="margin:1rem auto 2.5rem">
+            Enter a crime incident's details and our AI will instantly
+            predict the likelihood of resolution with full analysis.
+          </p>
+          <a href="pages/predict.html" class="btn btn-primary btn-lg">
+            🔍 Start Predicting Now
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── FOOTER ──────────────────────────────────────────────── -->
+    <footer class="footer">
+      <div class="container">
+        <p>
+          &copy; 2025 CrimeAI &mdash; Built with Flask, scikit-learn &amp; vanilla JS &nbsp;|&nbsp;
+          <strong>Model:</strong> Logistic Regression &nbsp;|&nbsp;
+          <strong>Accuracy:</strong> 76.14%
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="static/js/main.js"></script>
+</body>
+</html>
