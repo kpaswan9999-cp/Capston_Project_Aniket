@@ -10,7 +10,7 @@ const CONFIG = {
   // Local development
   BACKEND_URL: window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
     ? "http://127.0.0.1:5000"
-    : "https://crime-analysis-api.onrender.com",   // ← update after Render deploy
+        : "https://crime-analysis-api-wbg2.onrender.com", // update after Render deploy
 };
 
 // ══════════════════════════════════════════════════════════
